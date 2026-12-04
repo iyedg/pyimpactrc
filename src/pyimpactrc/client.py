@@ -21,7 +21,9 @@ class IMPACTRCClient:
         contact_url: str | None = None,
         headers: httpx.Headers | dict[str, str] | None = None,
     ) -> None:
-        self.base_url = "https://www.impact-initiatives.org/wp-admin/admin-ajax.php"
+        self.ajax_endpoint = (
+            "https://www.impact-initiatives.org/wp-admin/admin-ajax.php"
+        )
         contact = f"+{contact_url}; {contact_email}" if contact_url else contact_email
         self.default_user_agent = f"pyimpactrc/{__version__} ({contact})"
         self.headers = httpx.Headers(headers)
@@ -38,28 +40,31 @@ class IMPACTRCClient:
         collection_date_range: str = "",
         n_items: int = 1,
         order: ResourceOrder = "latest",
-        filter: DefaultResourceFilter | ResourceFilter = "category",
-    ) -> dict[str, str | int | list[str] | None]:
+        filter: DefaultResourceFilter | Sequence[ResourceFilter] = "category",
+    ) -> dict[str, str | int | Sequence[str] | None]:
         return {
             "action": action,
             "args[limit]": n_items,
-            "args[filter][]": [
-                "location",
-                "cluster",
-                "programme",
-                "language",
-                "type",
-            ],
+            "args[filter][]": filter,
             "args[category][]": list(category),
         }
 
     def get_screen_filters(self):
         action: ResourceCenterActions = "screen_filters"
 
-        data = self.build_form(action=action)
+        data = self.build_form(
+            action=action,
+            filter=[
+                "location",
+                "cluster",
+                "programme",
+                "language",
+                "type",
+            ],
+        )
 
         response: httpx.Response = self._httpx_client.post(
-            self.base_url, data=data, headers=self.headers
+            self.ajax_endpoint, data=data, headers=self.headers
         )
         response.raise_for_status()
         screen_filters = {}
