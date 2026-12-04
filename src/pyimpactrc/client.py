@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from json import JSONDecodeError
 
 import httpx
 from selectolax.lexbor import LexborHTMLParser, LexborNode
