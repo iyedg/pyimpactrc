@@ -7,7 +7,10 @@ authors = [
     { name = "Iyed GHEDAMSI", email = "contact@iyedg.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "selectolax>=1.0.2",
+]
 
 [project.scripts]
 pyimpactrc = "pyimpactrc:main"
